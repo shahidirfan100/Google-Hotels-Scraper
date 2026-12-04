@@ -1,15 +1,17 @@
-# Google Hotels Scraper
+## What does Google Hotels Scraper do?
 
-Collect hotel listings from Google Hotels for a city, landmark, or saved search URL. The actor returns hotel names, prices, ratings, review data, images, deal labels, and booking links.
+Collect public Google Hotels listings by city, landmark, or search URL. Export property names, displayed prices and currencies, ratings, review counts, and booking links when Google shows them. Use the dataset to compare properties for the same destination and dates.
 
 ## What you get
 
 - Hotel name, Google hotel id, and Google entity id.
 - Price, price text, currency, deal label, and booking link.
 - Rating, review count, rating breakdown, and category review scores.
-- Star class, property type, property category, country code, and hotel website.\n- Sleeps, bedrooms, and bathrooms for vacation rental listings.
+- Star class, property type, property category, country code, and hotel website.
+- Sleeps, bedrooms, and bathrooms for vacation rental listings.
 - Latitude, longitude, check-in time, and check-out time when Google lists them.
-- Main image and up to eight image URLs from the listing.\n- Booking sites with external links and available amenities when Google lists them.
+- Main image and up to eight image URLs from the listing.
+- Booking sites with external links and available amenities when Google lists them.
 
 ## Input parameters
 
@@ -19,7 +21,7 @@ Collect hotel listings from Google Hotels for a city, landmark, or saved search 
 | `keyword`            | String  | No       |                        | Search text such as `hotels in Paris`. Takes precedence over `startUrl`. |
 | `results_wanted`     | Integer | No       | `20`                   | Maximum number of hotels to save.                                        |
 | `max_pages`          | Integer | No       | `15`                   | Maximum result pages to request.                                         |
-| `proxyConfiguration` | Object  | No       | `useApifyProxy: false` | Turn on Apify Proxy or add custom proxy URLs if Google blocks your runs. |
+| `proxyConfiguration` | Object  | No       | `useApifyProxy: false` | Optional proxy configuration. Off by default. |
 
 ## Output fields
 
@@ -56,7 +58,9 @@ Collect hotel listings from Google Hotels for a city, landmark, or saved search 
     "keyword": "hotels in Paris",
     "results_wanted": 100,
     "max_pages": 15,
-    "proxyConfiguration": {\n        "useApifyProxy": false\n    }
+    "proxyConfiguration": {
+        "useApifyProxy": false
+    }
 }
 ```
 
@@ -180,11 +184,11 @@ The actor loads the Google Hotels result page and reads every field that Google 
 
 When you ask for more hotels than the first page contains, the actor requests the next result pages through the same search service the page uses. Google may repeat hotels after several pages. The actor stops when a page adds no new hotels, when it reaches `max_pages`, or when it reaches `results_wanted`.
 
-If Google blocks a request, the actor retries with a different browser profile. Add a proxy if Google blocks your server or region.
+If a search fails, check that the URL opens publicly and try a smaller limit. If the failure persists, share the run ID in the Actor’s Issues tab.
 
 ## Tips
 
-- Apify Proxy is off by default because cloud runs worked without it in testing. Turn it on or use residential proxies if Google blocks your runs.
+- Apify Proxy is off by default.
 - Keep `results_wanted` at 50 to 80 for one query. In testing, broad city searches returned 48 to 70 unique hotels.
 - Use `keyword` for quick searches and `startUrl` when you need a specific Google search state.
 - Use `max_pages` to cap runtime. Pages that add no new hotels stop the run early.
@@ -217,9 +221,22 @@ Google stopped returning new hotels for the remaining pages. Broad city searches
 
 All fields, including deal labels, image lists, review breakdowns, and booking links, come from the Google Hotels listing response. The actor does not open each hotel page.
 
-### Why do some records have fewer fields?\n\nGoogle mixes hotels and vacation rentals in the same result list. Vacation rentals often omit star class, review breakdowns, deal labels, and some contact fields. The actor extracts what the listing contains and does not invent missing values. Rental records usually include `sleeps`, `bedrooms`, `bathrooms`, `amenities`, and booking providers instead.\n\n### Can I use a country-specific Google domain?
+### Why do some records have fewer fields?
+
+Google mixes hotels and vacation rentals in the same result list. Vacation rentals often omit star class, review breakdowns, deal labels, and some contact fields. The actor extracts what the listing contains and does not invent missing values. Rental records usually include `sleeps`, `bedrooms`, `bathrooms`, `amenities`, and booking providers instead.
+
+### Can I use a country-specific Google domain?
 
 Yes. Pass a URL such as `https://www.google.co.uk/travel/search?q=hotels+in+London` as `startUrl`.
+
+## Related Actors
+
+- [Booking.com Scraper](https://apify.com/shahidirfan/booking-com-scraper)
+- [Agoda Hotels Scraper](https://apify.com/shahidirfan/agoda-hotels-scraper)
+
+## Support
+
+Use the Actor’s Issues tab to report a failed run or a missing field. Include the run ID and which input you used, without sharing credentials.
 
 ## Legal notice
 
